@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ClassLibrary1/HireMe.Domains.csproj" />
+  <Project Path="ClassLibrary2/HireMe.Utils.csproj" />
+  <Project Path="ClassLibrary3/HireMe.Application.csproj" />
+  <Project Path="ClassLibrary4/HireMe.MSSQL.Data.csproj" />
+  <Project Path="WebApplication1/HireMe.Api.csproj" />
+</Solution>
