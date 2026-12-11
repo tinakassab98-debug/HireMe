@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using HireMe.Application.Analyzers;
 using HireMe.Application.Services;
 using HireMe.Utils.Constants;
 using HireMe.Utils.Settings;
@@ -13,6 +14,8 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IProfileAnalyzer, RuleBasedProfileAnalyzer>();
+        services.AddScoped<IAnalysisService, AnalysisService>();
         return services;
     }
 
