@@ -1,40 +1,85 @@
-﻿using HireMe.Domains.Entities;
-using HireMe.MSSQL.Data.Context;
+﻿using HireMe.Application.Mapping;
+using HireMe.Application.Models.DTOs.UserDtos;
+using HireMe.Application.Models.InputModels.UserInputModels;
+using HireMe.Domains.Entities;
+using HireMe.Domains.Repositories;
 using HireMe.Utils.Constants;
-using Microsoft.EntityFrameworkCore;
 
 namespace HireMe.Application.Services;
 
-public class UserService(AppDbContext db) : IUserService
+public class UserService(
+    IRepository<User> userRepository,
+    IRepository<Role> roleRepository,
+    ITokenService tokenService) : IUserService
 {
-    public async Task<User?> RegisterAsync(string email, string password)
+    public async Task<UserLoginDto?> Login(UserLoginInputModel userLoginInputModel, CancellationToken cancellationToken)
     {
-        email = email.Trim().ToLower();
+        string includes = $"{nameof(User.UserRoles)}.{nameof(UserRole.Role)}";
+        var email = userLoginInputModel.Email.Trim().ToLowerInvariant();
 
-        if (await db.Users.AnyAsync(u => u.Email == email))
+        var user = await userRepository.GetOneByFilter(x => x.Email.ToLower() == email, includes, cancellationToken);
+
+        if (user is null || !BCrypt.Net.BCrypt.Verify(userLoginInputModel.Password, user.PasswordHash))
             return null;
+
+        var token = tokenService.GenerateToken(user);
+        return user.ToUserLoginDto(token);
+    }
+
+    public async Task<UserDto> CreateUser(CreateUserInputModel createUserInputModel, CancellationToken cancellationToken)
+    {
+        var memberRole = await roleRepository.GetOneByFilter(r => r.Name == Roles.Member, string.Empty, cancellationToken)
+            ?? throw new InvalidOperationException("Default role 'Member' was not found.");
 
         var user = new User
         {
-            Email = email,
-            Role = Roles.Member,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password)
+            Name = createUserInputModel.Name.Trim(),
+            Email = createUserInputModel.Email.Trim().ToLowerInvariant(),
+            PhoneNumber = createUserInputModel.PhoneNumber.Trim(),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(createUserInputModel.Password)
         };
+        user.UserRoles.Add(new UserRole { Role = memberRole });
 
-        db.Users.Add(user);
-        await db.SaveChangesAsync();
+        await userRepository.Create(user, cancellationToken);
+        await userRepository.Commit(cancellationToken);
 
-        return user;
+        return user.ToUserDto();
     }
 
-    public async Task<User?> LoginAsync(string email, string password)
+    public async Task<bool> CheckEmailExitense(string email, long? userID = null)
     {
-        email = email.Trim().ToLower();
+        var emailToLower = email.Trim().ToLowerInvariant();
 
-        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
-        if (user == null)
-            return null;
+        if (userID is null)
+            return await userRepository.Any(x => x.Email.ToLower() == emailToLower);
 
-        return BCrypt.Net.BCrypt.Verify(password, user.PasswordHash) ? user : null;
+        return await userRepository.Any(x => x.Email.ToLower() == emailToLower && x.ID != userID);
+    }
+
+    public async Task<bool> CheckPhoneNumberExistence(string phoneNumber, long? userID = null)
+    {
+        var phone = phoneNumber.Trim();
+
+        if (userID is null)
+            return await userRepository.Any(x => x.PhoneNumber == phone);
+
+        return await userRepository.Any(x => x.PhoneNumber == phone && x.ID != userID);
+    }
+
+    public bool IsPasswordValid(string password)
+    {
+        if (string.IsNullOrWhiteSpace(password))
+            return false;
+        if (password.Length < 8)
+            return false;
+        if (!password.Any(char.IsUpper))
+            return false;
+        if (!password.Any(char.IsLower))
+            return false;
+        if (!password.Any(char.IsDigit))
+            return false;
+        if (!password.Any(ch => !char.IsLetterOrDigit(ch)))
+            return false;
+        return true;
     }
 }

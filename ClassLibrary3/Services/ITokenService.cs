@@ -1,8 +1,9 @@
-﻿using HireMe.Domains.Entities;
+﻿using HireMe.Application.Models;
+using HireMe.Domains.Entities;
 
 namespace HireMe.Application.Services;
 
 public interface ITokenService
 {
-    string CreateToken(User user);
+    TokenGeneratorModel GenerateToken(User user);
 }

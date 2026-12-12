@@ -1,16 +1,45 @@
 using HireMe.Api.DI;
-using HireMe.MSSQL.Data.Context;
-using Microsoft.EntityFrameworkCore;
+using HireMe.Application.DI;
+using HireMe.MSSQL.Data.DI;
+using HireMe.Utils.DI;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes = new Dictionary<string, IOpenApiSecurityScheme>
+        {
+            ["Bearer"] = new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT"
+            }
+        };
 
-builder.Services.AddAppServices();
+        document.Security =
+        [
+            new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+            }
+        ];
+
+        return Task.CompletedTask;
+    });
+});
+
+builder.Services.AddHireMeMSSQLData(builder.Configuration.GetSection("Database"));
+
+builder.Services.AddUtils();
+builder.Services.AddApplicationServices();
+builder.Services.AddApplicationValidators();
 builder.Services.AddJwtAuth(builder.Configuration);
 
 var app = builder.Build();
@@ -18,6 +47,10 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "HireMe API v1");
+    });
 }
 
 app.UseHttpsRedirection();

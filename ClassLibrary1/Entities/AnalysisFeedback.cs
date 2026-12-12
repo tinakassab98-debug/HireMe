@@ -1,9 +1,10 @@
-﻿namespace HireMe.Domains.Entities;
+using HireMe.Domains.Entities.Base;
 
-public class AnalysisFeedback
+namespace HireMe.Domains.Entities;
+
+public class AnalysisFeedback : BaseEntity
 {
-    public int Id { get; set; }
-    public int AnalysisId { get; set; }
+    public long AnalysisId { get; set; }
     public Analysis Analysis { get; set; } = null!;
     public string Category { get; set; } = null!;
     public string Weakness { get; set; } = null!;

@@ -7,10 +7,10 @@ public static class AnalysisMapping
 {
     public static AnalysisResponseModel ToResponseModel(this Analysis analysis) => new()
     {
-        Id = analysis.Id,
+        Id = analysis.ID,
         Type = analysis.Type.ToString(),
         Score = analysis.Score,
-        CreatedAt = analysis.CreatedAt,
+        CreatedAt = analysis.CreatedAt.UtcDateTime,
         Feedbacks = analysis.Feedbacks.Select(f => new FeedbackResponseModel
         {
             Category = f.Category,

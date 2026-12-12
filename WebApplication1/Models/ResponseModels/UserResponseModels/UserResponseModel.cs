@@ -2,7 +2,7 @@
 
 public class UserResponseModel
 {
-    public int Id { get; set; }
-    public string Email { get; set; } = null!;
-    public string Role { get; set; } = null!;
+    public long ID { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public string Email { get; init; } = string.Empty;
 }

@@ -4,5 +4,5 @@ namespace HireMe.Application.Services;
 
 public interface IAnalysisService
 {
-    Task<Analysis> AnalyzeProfileAsync(int userId, string profileText);
+    Task<Analysis> AnalyzeProfileAsync(long userId, string profileText);
 }

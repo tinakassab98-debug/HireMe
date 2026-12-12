@@ -1,52 +1,80 @@
-﻿using HireMe.Api.Mapping;
+﻿using FluentValidation;
+using HireMe.Api.Mapping;
 using HireMe.Api.Models.RequestModels.UserRequestModels;
 using HireMe.Api.Models.ResponseModels.UserResponseModels;
 using HireMe.Application.Services;
-using HireMe.Utils.Constants;
+using HireMe.Application.Validations.ValidationModels.User;
+using HireMe.Utils.ClaimsProviders;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HireMe.Api.Controllers;
 
-[ApiController]
+[Authorize]
 [Route("api/[controller]")]
-public class UserController(IUserService userService, ITokenService tokenService) : ControllerBase
+[ApiController]
+public class UserController : ControllerBase
 {
-    [HttpPost("register")]
-    public async Task<IActionResult> Register(UserRegisterRequestModel request)
+    private readonly IUserService _userService;
+    private readonly IValidator<CreateUserValidationModel> _createUserValidator;
+    private readonly IClaimsProvider _claimsProvider;
+
+    public UserController(
+        IUserService userService,
+        IValidator<CreateUserValidationModel> createUserValidator,
+        IClaimsProvider claimsProvider)
     {
-        var user = await userService.RegisterAsync(request.Email, request.Password);
-
-        if (user == null)
-            return BadRequest("This email is already registered.");
-
-        return Ok(user.ToResponseModel());
+        _userService = userService;
+        _createUserValidator = createUserValidator;
+        _claimsProvider = claimsProvider;
     }
 
-    [HttpPost("login")]
-    public async Task<IActionResult> Login(UserLoginRequestModel request)
+    [AllowAnonymous]
+    [HttpPost]
+    public async Task<IActionResult> CreateUser([FromBody] CreateUserRequestModel createUserRequestModel, CancellationToken cancellationToken)
     {
-        var user = await userService.LoginAsync(request.Email, request.Password);
+        var validationModel = createUserRequestModel.ToCreateUserValidationModel();
+        var validationResult = await _createUserValidator.ValidateAsync(validationModel, cancellationToken);
 
-        if (user == null)
+        if (!validationResult.IsValid)
+        {
+            return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
+        }
+
+        var inputModel = createUserRequestModel.ToCreateUserInputModel();
+        var userDto = await _userService.CreateUser(inputModel, cancellationToken);
+
+        return Ok(userDto.ToUserResponseModel());
+    }
+
+    [AllowAnonymous]
+    [HttpPost("login")]
+    public async Task<ActionResult<UserLoginResponseModel>> Login([FromBody] UserLoginRequestModel userLoginRequestModel, CancellationToken cancellationToken)
+    {
+        var inputModel = userLoginRequestModel.ToUserLoginInputModel();
+        var loginResult = await _userService.Login(inputModel, cancellationToken);
+
+        if (loginResult is null)
             return Unauthorized("Invalid email or password.");
 
-        return Ok(new UserLoginResponseModel
+        Response.Cookies.Append("token", loginResult.TokenData.Token, new CookieOptions
         {
-            Token = tokenService.CreateToken(user),
-            User = user.ToResponseModel()
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.None,
+            Expires = loginResult.TokenData.Expiration
         });
+
+        return Ok(loginResult.ToUserLoginResponseModel());
     }
 
-    [Authorize]
     [HttpGet("me")]
     public IActionResult Me()
     {
         return Ok(new
         {
-            UserId = User.FindFirst(Claims.UserId)?.Value,
-            Email = User.FindFirst(Claims.Email)?.Value,
-            Role = User.FindFirst(Claims.Role)?.Value
+            UserID = _claimsProvider.GetUserID(),
+            Email = _claimsProvider.GetUserEmail()
         });
     }
 }

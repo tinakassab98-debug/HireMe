@@ -1,13 +1,15 @@
 ﻿using HireMe.Application.Analyzers;
 using HireMe.Domains.Entities;
 using HireMe.Domains.Enums;
-using HireMe.MSSQL.Data.Context;
+using HireMe.Domains.Repositories;
 
 namespace HireMe.Application.Services;
 
-public class AnalysisService(AppDbContext db, IProfileAnalyzer profileAnalyzer) : IAnalysisService
+public class AnalysisService(
+    IRepository<Analysis> analysisRepository,
+    IProfileAnalyzer profileAnalyzer) : IAnalysisService
 {
-    public async Task<Analysis> AnalyzeProfileAsync(int userId, string profileText)
+    public async Task<Analysis> AnalyzeProfileAsync(long userId, string profileText)
     {
         var result = await profileAnalyzer.AnalyzeAsync(profileText);
 
@@ -17,7 +19,6 @@ public class AnalysisService(AppDbContext db, IProfileAnalyzer profileAnalyzer) 
             Type = AnalysisType.Profile,
             InputText = profileText,
             Score = result.Score,
-            CreatedAt = DateTime.UtcNow,
             Feedbacks = result.Feedbacks.Select(f => new AnalysisFeedback
             {
                 Category = f.Category,
@@ -26,8 +27,8 @@ public class AnalysisService(AppDbContext db, IProfileAnalyzer profileAnalyzer) 
             }).ToList()
         };
 
-        db.Analyses.Add(analysis);
-        await db.SaveChangesAsync();
+        await analysisRepository.Create(analysis);
+        await analysisRepository.Commit();
 
         return analysis;
     }

@@ -2,6 +2,8 @@
 
 public class UserLoginResponseModel
 {
-    public string Token { get; set; } = null!;
-    public UserResponseModel User { get; set; } = null!;
+    public long ID { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public string Email { get; init; } = string.Empty;
+    public DateTime TokenExpiration { get; init; }
 }

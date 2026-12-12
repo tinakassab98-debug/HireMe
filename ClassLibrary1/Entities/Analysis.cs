@@ -1,16 +1,24 @@
-﻿using HireMe.Domains.Enums;
+using HireMe.Domains.Entities.Base;
+using HireMe.Domains.Enums;
 
 namespace HireMe.Domains.Entities;
 
-public class Analysis
+public class Analysis : BaseEntity
 {
-    public int Id { get; set; }
-    public int UserId { get; set; }
+    public Analysis()
+    {
+        Feedbacks = new HashSet<AnalysisFeedback>();
+    }
+
+    public long UserId { get; set; }
     public User User { get; set; } = null!;
+    public long? ProfileId { get; set; }
+    public Profile? Profile { get; set; }
+    public long? JobPostingId { get; set; }
+    public JobPosting? JobPosting { get; set; }
     public AnalysisType Type { get; set; }
     public string InputText { get; set; } = null!;
     public string? JobDescription { get; set; }
     public int Score { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public List<AnalysisFeedback> Feedbacks { get; set; } = new();
+    public ICollection<AnalysisFeedback> Feedbacks { get; set; }
 }
