@@ -2,7 +2,9 @@
 using HireMe.Application.Analyzers;
 using HireMe.Application.Services;
 using HireMe.Application.Services.RoleServices;
+using HireMe.Application.Validations.ValidationModels.Analysis;
 using HireMe.Application.Validations.ValidationModels.User;
+using HireMe.Application.Validations.Validators.Analysis;
 using HireMe.Application.Validations.Validators.User;
 using HireMe.Domains.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -26,6 +28,7 @@ public static class IServiceCollectionExtensions
     public static IServiceCollection AddApplicationValidators(this IServiceCollection services)
     {
         services.AddScoped<IValidator<CreateUserValidationModel>, CreateUserValidator>();
+        services.AddScoped<IValidator<AnalyzeProfileValidationModel>, AnalyzeProfileValidator>();
         return services;
     }
 }

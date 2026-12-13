@@ -1,8 +1,9 @@
-﻿using HireMe.Domains.Entities;
+﻿using HireMe.Application.Models.DTOs.AnalysisDtos;
+using HireMe.Application.Models.InputModels.AnalysisInputModels;
 
 namespace HireMe.Application.Services;
 
 public interface IAnalysisService
 {
-    Task<Analysis> AnalyzeProfileAsync(long userId, string profileText);
+    Task<AnalysisDto> AnalyzeProfile(AnalyzeProfileInputModel analyzeProfileInputModel, CancellationToken cancellationToken);
 }
