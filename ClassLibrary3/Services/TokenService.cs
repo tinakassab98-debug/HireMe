@@ -1,15 +1,15 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using HireMe.Application.Configurations;
 using HireMe.Application.Models;
 using HireMe.Domains.Entities;
 using HireMe.Utils.Constants;
-using HireMe.Utils.Settings;
 using Microsoft.IdentityModel.Tokens;
 
 namespace HireMe.Application.Services;
 
-public class TokenService(JwtSettings settings) : ITokenService
+public class TokenService(JWTConfigurations settings) : ITokenService
 {
     public TokenGeneratorModel GenerateToken(User user)
     {

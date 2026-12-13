@@ -1,4 +1,5 @@
 using HireMe.Api.DI;
+using HireMe.Api.Extensions;
 using HireMe.Application.DI;
 using HireMe.MSSQL.Data.DI;
 using HireMe.Utils.DI;
@@ -6,7 +7,14 @@ using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHireMeMSSQLData(builder.Configuration.GetSection("Database"));
+builder.Services.AddUtils();
+builder.Services.AddApplicationServices();
+builder.Services.AddApplicationValidators();
 builder.Services.AddControllers();
+builder.Services.AddSystemCors(builder.Configuration);
+builder.Services.AddJwtAuth(builder.Configuration);
+builder.Services.AddAuthorization();
 
 builder.Services.AddOpenApi(options =>
 {
@@ -35,14 +43,10 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
-builder.Services.AddHireMeMSSQLData(builder.Configuration.GetSection("Database"));
-
-builder.Services.AddUtils();
-builder.Services.AddApplicationServices();
-builder.Services.AddApplicationValidators();
-builder.Services.AddJwtAuth(builder.Configuration);
-
 var app = builder.Build();
+
+app.UseRouting();
+app.UseCors("CORS_POLICY");
 
 if (app.Environment.IsDevelopment())
 {
@@ -56,6 +60,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllers();
 
+app.MapControllers();
+app.ApplyDbMigrations();
 app.Run();

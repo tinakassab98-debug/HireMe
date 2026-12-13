@@ -4,6 +4,8 @@ using HireMe.Application.Services;
 using HireMe.Application.Services.RoleServices;
 using HireMe.Application.Validations.ValidationModels.User;
 using HireMe.Application.Validations.Validators.User;
+using HireMe.Domains.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HireMe.Application.DI;
@@ -12,6 +14,7 @@ public static class IServiceCollectionExtensions
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
+        services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<ITokenService, TokenService>();

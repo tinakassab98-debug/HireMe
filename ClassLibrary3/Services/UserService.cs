@@ -4,12 +4,14 @@ using HireMe.Application.Models.InputModels.UserInputModels;
 using HireMe.Domains.Entities;
 using HireMe.Domains.Repositories;
 using HireMe.Utils.Constants;
+using Microsoft.AspNetCore.Identity;
 
 namespace HireMe.Application.Services;
 
 public class UserService(
     IRepository<User> userRepository,
     IRepository<Role> roleRepository,
+    IPasswordHasher<User> passwordHasher,
     ITokenService tokenService) : IUserService
 {
     public async Task<UserLoginDto?> Login(UserLoginInputModel userLoginInputModel, CancellationToken cancellationToken)
@@ -19,8 +21,11 @@ public class UserService(
 
         var user = await userRepository.GetOneByFilter(x => x.Email.ToLower() == email, includes, cancellationToken);
 
-        if (user is null || !BCrypt.Net.BCrypt.Verify(userLoginInputModel.Password, user.PasswordHash))
+        if (user is null ||
+            passwordHasher.VerifyHashedPassword(user, user.PasswordHash, userLoginInputModel.Password) == PasswordVerificationResult.Failed)
+        {
             return null;
+        }
 
         var token = tokenService.GenerateToken(user);
         return user.ToUserLoginDto(token);
@@ -35,9 +40,9 @@ public class UserService(
         {
             Name = createUserInputModel.Name.Trim(),
             Email = createUserInputModel.Email.Trim().ToLowerInvariant(),
-            PhoneNumber = createUserInputModel.PhoneNumber.Trim(),
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(createUserInputModel.Password)
+            PhoneNumber = createUserInputModel.PhoneNumber.Trim()
         };
+        user.PasswordHash = passwordHasher.HashPassword(user, createUserInputModel.Password);
         user.UserRoles.Add(new UserRole { Role = memberRole });
 
         await userRepository.Create(user, cancellationToken);

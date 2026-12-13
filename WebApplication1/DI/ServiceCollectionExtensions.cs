@@ -1,6 +1,6 @@
 ﻿using System.Text;
+using HireMe.Application.Configurations;
 using HireMe.Utils.Constants;
-using HireMe.Utils.Settings;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -8,9 +8,23 @@ namespace HireMe.Api.DI;
 
 public static class ServiceCollectionExtensions
 {
+    public static IServiceCollection AddSystemCors(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddCors(options =>
+        {
+            options.AddPolicy("CORS_POLICY", policy =>
+                policy.AllowAnyOrigin()
+                    .AllowAnyHeader()
+                    .AllowAnyMethod());
+        });
+
+        return services;
+    }
+
     public static IServiceCollection AddJwtAuth(this IServiceCollection services, IConfiguration configuration)
     {
-        var jwt = configuration.GetSection("Jwt").Get<JwtSettings>()!;
+        var jwt = configuration.GetSection("Jwt").Get<JWTConfigurations>()
+            ?? throw new InvalidOperationException("JWT configuration is missing.");
         services.AddSingleton(jwt);
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
