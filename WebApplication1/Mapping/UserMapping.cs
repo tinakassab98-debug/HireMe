@@ -55,6 +55,7 @@ public static class UserMapping
             ID = userLoginDto.ID,
             Name = userLoginDto.Name,
             Email = userLoginDto.Email,
+            Token = userLoginDto.TokenData.Token,
             TokenExpiration = userLoginDto.TokenData.Expiration
         };
     }
