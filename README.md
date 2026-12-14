@@ -1,34 +1,23 @@
-\# HireMe
-
-
+# HireMe
 
 ASP.NET Core Web API (.NET 10) for analyzing job profiles.
 
-
-
-\## Architecture
-
-
+## Architecture
 
 | Project | Folder | Role |
-
 |---|---|---|
-
 | HireMe.Domains | ClassLibrary1 | Entities, Enums, `IRepository` |
-
 | HireMe.Utils | ClassLibrary2 | Constants, `ClaimsProvider`, `PredicateBuilder` |
-
 | HireMe.Application | ClassLibrary3 | Services, DTOs, Input models, FluentValidation validators |
-
 | HireMe.MSSQL.Data | ClassLibrary4 | `AppDbContext`, `Repository<T>`, Migrations |
-
 | HireMe.Api | WebApplication1 | Controllers, Request/Response models |
-
-
 
 Flow: Request -> ValidationModel -> Validator -> InputModel -> Service -> DTO -> Response.
 
+## Requirements
 
+- .NET 10 SDK
+- SQL Server LocalDB (installed with Visual Studio)
 
 \## Requirements
 
