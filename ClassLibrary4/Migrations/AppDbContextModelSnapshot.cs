@@ -46,6 +46,14 @@ namespace HireMe.MSSQL.Data.Migrations
                     b.Property<long?>("JobPostingId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("MatchedRequirementsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MissingRequirementsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("ProfileId")
                         .HasColumnType("bigint");
 

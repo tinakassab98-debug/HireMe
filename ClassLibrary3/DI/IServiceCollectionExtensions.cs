@@ -20,8 +20,14 @@ public static class IServiceCollectionExtensions
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<ITokenService, TokenService>();
+
         services.AddScoped<IProfileAnalyzer, RuleBasedProfileAnalyzer>();
+        services.AddScoped<IPostAnalyzer, RuleBasedPostAnalyzer>();
+
+        services.AddHttpClient<IJobMatchAnalyzer, GeminiJobMatchAnalyzer>();
+
         services.AddScoped<IAnalysisService, AnalysisService>();
+
         return services;
     }
 
@@ -29,6 +35,9 @@ public static class IServiceCollectionExtensions
     {
         services.AddScoped<IValidator<CreateUserValidationModel>, CreateUserValidator>();
         services.AddScoped<IValidator<AnalyzeProfileValidationModel>, AnalyzeProfileValidator>();
+        services.AddScoped<IValidator<AnalyzePostValidationModel>, AnalyzePostValidator>();
+        services.AddScoped<IValidator<AnalyzeJobMatchValidationModel>, AnalyzeJobMatchValidator>();
+
         return services;
     }
 }

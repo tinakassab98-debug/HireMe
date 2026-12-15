@@ -20,5 +20,9 @@ public class Analysis : BaseEntity
     public string InputText { get; set; } = null!;
     public string? JobDescription { get; set; }
     public int Score { get; set; }
+
+    public string MatchedRequirementsJson { get; set; } = "[]";
+    public string MissingRequirementsJson { get; set; } = "[]";
+
     public ICollection<AnalysisFeedback> Feedbacks { get; set; }
 }

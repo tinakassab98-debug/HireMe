@@ -6,5 +6,10 @@ public class AnalysisResponseModel
     public string Type { get; set; } = null!;
     public int Score { get; set; }
     public DateTime CreatedAt { get; set; }
+
     public List<FeedbackResponseModel> Feedbacks { get; set; } = new();
+
+    public List<string> MatchedRequirements { get; set; } = new();
+
+    public List<string> MissingRequirements { get; set; } = new();
 }

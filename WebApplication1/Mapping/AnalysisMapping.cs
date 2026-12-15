@@ -25,6 +25,42 @@ public static class AnalysisMapping
         };
     }
 
+    public static AnalyzePostValidationModel ToAnalyzePostValidationModel(this AnalyzePostRequestModel request)
+    {
+        return new AnalyzePostValidationModel
+        {
+            PostText = request.PostText
+        };
+    }
+
+    public static AnalyzePostInputModel ToAnalyzePostInputModel(this AnalyzePostRequestModel request, long userID)
+    {
+        return new AnalyzePostInputModel
+        {
+            UserID = userID,
+            PostText = request.PostText
+        };
+    }
+
+    public static AnalyzeJobMatchValidationModel ToAnalyzeJobMatchValidationModel(this AnalyzeJobMatchRequestModel request)
+    {
+        return new AnalyzeJobMatchValidationModel
+        {
+            ProfileText = request.ProfileText,
+            JobDescription = request.JobDescription
+        };
+    }
+
+    public static AnalyzeJobMatchInputModel ToAnalyzeJobMatchInputModel(this AnalyzeJobMatchRequestModel request, long userID)
+    {
+        return new AnalyzeJobMatchInputModel
+        {
+            UserID = userID,
+            ProfileText = request.ProfileText,
+            JobDescription = request.JobDescription
+        };
+    }
+
     public static AnalysisResponseModel ToAnalysisResponseModel(this AnalysisDto analysisDto)
     {
         return new AnalysisResponseModel
@@ -33,6 +69,10 @@ public static class AnalysisMapping
             Type = analysisDto.Type,
             Score = analysisDto.Score,
             CreatedAt = analysisDto.CreatedAt.UtcDateTime,
+
+            MatchedRequirements = analysisDto.MatchedRequirements,
+            MissingRequirements = analysisDto.MissingRequirements,
+
             Feedbacks = analysisDto.Feedbacks.Select(f => new FeedbackResponseModel
             {
                 Category = f.Category,
